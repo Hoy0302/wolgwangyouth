@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>청년예배 주보</title>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <style>
+        :root {
+            --bg-color: #F4F6F8; 
+            --primary-color: #89B4C4; 
+            --primary-light: #E8F0F3; 
+            --text-main: #222222; 
+            --text-sub: #777777;
+            --card-bg: #FFFFFF;
+        }
+        
+        html { scroll-behavior: smooth; }
+        
+        body {
+            background-color: #E5E5E5; 
+            color: var(--text-main);
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 480px; 
+            background-color: var(--bg-color);
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            overflow-x: hidden;
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+        
+        .tabs-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            margin: 0 auto; 
+            width: 100%;
+            max-width: 480px;
+            background-color: rgba(244, 246, 248, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            gap: 8px; 
+            padding: 15px 20px 10px 20px;
+            z-index: 1000;
+            box-sizing: border-box;
+        }
+        .nav-item {
+            flex: 1;
+            background-color: var(--card-bg);
+            color: var(--text-sub);
+            font-size: 14px;
+            font-weight: 700;
+            padding: 12px 0;
+            border: none;
+            border-radius: 24px; 
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            transition: all 0.2s ease;
+        }
+        .nav-item.active {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 12px rgba(137, 180, 196, 0.4);
+        }
+
+        .page-title-area {
+            padding: 95px 20px 20px 20px; 
+        }
+        .header-date {
+            display: inline-block;
+            background-color: var(--card-bg);
+            color: var(--text-sub);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .main-title { 
+            margin: 0; 
+            font-size: 32px; 
+            font-weight: 800; 
+            line-height: 1.3; 
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+        }
+
+        .view-container { display: none; animation: fadeIn 0.3s; }
+        .view-container.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .home-content { padding: 0 20px 20px 20px; }
+        .church-info { font-size: 13px; color: var(--text-sub); line-height: 1.6; margin-top: 15px;}
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px dashed #E0E0E0; }
+        .info-row { display: flex; justify-content: space-between; padding-right: 10px; }
+        .info-label { font-weight: 600; color: var(--text-main); }
+        
+        .timeline-wrapper {
+            position: relative;
+            padding-left: 36px; 
+            padding-right: 20px;
+        }
+        .timeline-line {
+            position: absolute;
+            top: 20px;
+            bottom: 30px;
+            left: 20px; 
+            width: 2px;
+            background-color: var(--primary-light);
+            z-index: 1;
+        }
+
+        .section-block {
+            position: relative;
+            padding: 10px 0 25px 0;
+            scroll-margin-top: 85px; 
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -24px; 
+            top: 14px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--bg-color);
+            border: 3px solid var(--primary-light);
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+        .section-block.active .timeline-dot {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 5px rgba(137, 180, 196, 0.25);
+        }
+
+        .section-title { font-size: 20px; font-weight: 700; color: var(--primary-color); margin-bottom: 15px; padding-left: 5px; }
+        
+        .card { background-color: var(--card-bg); border-radius: 20px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        
+        .order-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #F6F6F6; }
+        .order-item:last-child { border-bottom: none; }
+        .order-title { font-weight: 600; }
+        .order-detail { color: var(--text-sub); font-size: 14px; }
+        
+        .sermon-box { background-color: var(--primary-light); padding: 20px; border-radius: 16px; text-align: left; margin: 15px 0; border-left: 4px solid var(--primary-color); }
+        .sermon-title { font-size: 18px; font-weight: 700; color: var(--text-main); margin: 8px 0; }
+        .sermon-bible { font-size: 14px; color: var(--text-sub); }
+        
+        .share-list { padding-left: 20px; color: var(--text-sub); line-height: 1.8; margin-top: 10px;}
+        .share-list li { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        
+        <nav class="tabs-menu">
+            <button class="nav-item active" data-tab="home" onclick="showHome()">첫화면</button>
+            <button class="nav-item" data-tab="worship" onclick="showScrollable('sec-worship')">예배순서</button>
+            <button class="nav-item" data-tab="sermon" onclick="showScrollable('sec-sermon')">설교나눔</button>
+            <button class="nav-item" data-tab="news" onclick="showScrollable('sec-news')">소식</button>
+        </nav>
+        
+        <div id="view-home" class="view-container active">
+            <div class="page-title-area">
+                <div class="header-date">📅 2026년 8월 23일</div>
+                <h1 class="main-title">함께 지어져 가는<br>청년예배 주보</h1>
+            </div>
+
+            <div class="home-content">
+                <div class="card" style="margin-bottom: 20px;">
+                    <div style="font-weight: 700; margin-bottom: 10px; color: var(--primary-color);">이번 주 암송구절</div>
+                    <div style="font-size: 15px; line-height: 1.6;">너희는 사도들과 선지자들의 터 위에 세우심을 입은 자라 그리스도 예수께서 친히 모퉁잇돌이 되셨느니라 (엡 2:20)</div>
+                </div>
+
+                <div class="card church-info">
+                    <div class="info-grid">
+                        <div class="info-row"><span class="info-label">원로목사</span><span>이름 입력</span></div>
+                        <div class="info-row"><span class="info-label">담임목사</span><span>이름 입력</span></div>
+                        <div class="info-row"><span class="info-label">담당목사</span><span>이름 입력</span></div>
+                        <div class="info-row"><span class="info-label">간사</span><span>이름 입력</span></div>
+                        <div class="info-row"><span class="info-label">위원장</span><span>이름 입력</span></div>
+                        <div class="info-row"><span class="info-label">국장</span><span>이름 입력</span></div>
+                    </div>
+                    <div style="margin-bottom: 6px;">
+                        <span class="info-label" style="display:inline-block; width:40px;">주소</span> 
+                        광주광역시 (나머지 상세 주소 입력)
+                    </div>
+                    <div>
+                        <span class="info-label" style="display:inline-block; width:40px;">전화</span> 062-000-0000<br>
+                        <span class="info-label" style="display:inline-block; width:40px;">FAX</span> 062-000-0000
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-scrollable" class="view-container">
+            <div class="page-title-area">
+                <div class="header-date">📅 2026년 8월 23일</div>
+                <h1 class="main-title">함께 지어져 가는<br>청년예배 주보</h1>
+            </div>
+
+            <div class="timeline-wrapper">
+                <div class="timeline-line"></div>
+
+                <div id="sec-worship" class="section-block active">
+                    <div class="timeline-dot"></div>
+                    <div class="section-title">예배순서</div>
+                    <div class="card">
+                        <div class="order-item"><span class="order-title">예배의 부름</span><span class="order-detail">인도자</span></div>
+                        <div class="order-item"><span class="order-title">경배와 찬양</span><span class="order-detail">찬양팀</span></div>
+                        <div class="order-item"><span class="order-title">대표기도</span><span class="order-detail">이름 입력</span></div>
+                        
+                        <div class="sermon-box">
+                            <div style="color: var(--primary-color); font-weight: 700; font-size: 13px; margin-bottom:4px;">말씀선포</div>
+                            <div class="sermon-title">"설교 제목을 입력하세요"</div>
+                            <div class="sermon-bible">사도행전 0:0-0 / 설교자 이름</div>
+                        </div>
+
+                        <div class="order-item"><span class="order-title">봉헌</span><span class="order-detail">다함께</span></div>
+                        <div class="order-item"><span class="order-title">광고</span><span class="order-detail">인도자</span></div>
+                        <div class="order-item"><span class="order-title">축도</span><span class="order-detail">목사님 성함</span></div>
+                    </div>
+                </div>
+
+                <div id="sec-sermon" class="section-block">
+                    <div class="timeline-dot"></div>
+                    <div class="section-title">설교나눔</div>
+                    <div class="card" style="margin-bottom:15px;">
+                        <div style="font-weight: 700; margin-bottom: 10px; font-size: 16px;">설교 요약</div>
+                        <p style="color: var(--text-sub); font-size: 14px; line-height: 1.8; margin:0;">
+                            이곳에 이번 주 설교의 핵심 내용을 2~3줄로 요약해서 적어주시면 됩니다.
+                        </p>
+                    </div>
+                    <div class="card">
+                        <div style="font-weight: 700; font-size: 16px;">셀 나눔 질문</div>
+                        <ol class="share-list">
+                            <li>오늘 말씀을 들으며 가장 마음에 와닿았던 부분은 무엇인가요?</li>
+                            <li>나의 삶에 구체적으로 어떻게 적용해 볼 수 있을까요?</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div id="sec-news" class="section-block">
+                    <div class="timeline-dot"></div>
+                    <div class="section-title">소식</div>
+                    <div class="card" style="margin-bottom:15px;">
+                        <div style="font-weight: 700; margin-bottom: 10px; font-size: 16px;">1. 청년부 여름 수련회 신청</div>
+                        <div style="color: var(--text-sub); font-size: 14px; line-height: 1.6;">
+                            - 일시: 8월 28일(금) ~ 30일(주일)<br>
+                            - 장소: 00수양관<br>
+                            - 회비: 00,000원<br>
+                            * 오늘까지 셀 리더에게 꼭 신청해 주세요!
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div style="font-weight: 700; margin-bottom: 10px; font-size: 16px;">2. 새가족 환영</div>
+                        <div style="color: var(--text-sub); font-size: 14px; line-height: 1.6;">
+                            오늘 처음 오신 분들을 진심으로 환영합니다. 예배 후 새가족실에서 교제의 시간이 있습니다.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const viewHome = document.getElementById('view-home');
+        const viewScrollable = document.getElementById('view-scrollable');
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.section-block');
+        let isClicking = false; // [핵심] 클릭 중인지 확인하는 변수
+
+        function resetTabs() {
+            navItems.forEach(item => item.classList.remove('active'));
+        }
+
+        function showHome() {
+            resetTabs();
+            document.querySelector('[data-tab="home"]').classList.add('active');
+            viewHome.classList.add('active');
+            viewScrollable.classList.remove('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showScrollable(sectionId) {
+            viewHome.classList.remove('active');
+            viewScrollable.classList.add('active');
+            
+            // [핵심] 탭을 누르자마자 기다리지 않고 색상을 즉시 변경!
+            isClicking = true;
+            resetTabs();
+            let tabName = sectionId.split('-')[1];
+            const activeTab = document.querySelector(`[data-tab="${tabName}"]`);
+            if(activeTab) activeTab.classList.add('active');
+
+            sections.forEach(section => {
+                section.classList.remove('active');
+                if (section.getAttribute('id') === sectionId) {
+                    section.classList.add('active');
+                }
+            });
+
+            setTimeout(() => {
+                const target = document.getElementById(sectionId);
+                target.scrollIntoView({ behavior: 'smooth' });
+                
+                // 스크롤이 도착할 즈음(0.8초 후)에 다시 스크롤 자동 인식을 켬
+                setTimeout(() => {
+                    isClicking = false;
+                }, 800);
+            }, 50); 
+        }
+
+        window.addEventListener('scroll', () => {
+            // 내가 탭을 눌러서 이동 중일 때는 스크롤이 자동으로 색을 바꾸지 못하게 막음
+            if (!viewScrollable.classList.contains('active') || isClicking) return;
+
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (window.pageYOffset >= (sectionTop - 120)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            // [핵심] 화면 맨 밑바닥에 닿으면 무조건 마지막 탭(소식)에 불이 들어오게 강제 설정!
+            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 10) {
+                current = sections[sections.length - 1].getAttribute('id');
+            }
+
+            if (current) {
+                resetTabs();
+                let tabName = current.split('-')[1];
+                const activeTab = document.querySelector(`[data-tab="${tabName}"]`);
+                if(activeTab) activeTab.classList.add('active');
+            }
+
+            sections.forEach(section => {
+                section.classList.remove('active');
+                if (section.getAttribute('id') === current) {
+                    section.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
